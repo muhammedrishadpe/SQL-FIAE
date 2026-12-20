@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-/** Mini-Markdown: **fett** und `code` */
+// **fett** und `code`
 export function Rich({ text }: { text: string }) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return (

@@ -31,7 +31,7 @@ export function LessonView({ idx }: { idx: number }) {
 
       <section className="mt-8">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">Syntax</h2>
-        <pre className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 font-mono text-[13.5px] leading-6 dark:border-white/10 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(l.syntax) }} />
+        <pre translate="no" className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 font-mono text-[13.5px] leading-6 dark:border-white/10 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(l.syntax) }} />
       </section>
 
       <section className="mt-8">

@@ -6,6 +6,17 @@ import { SqlEditor } from "./SqlEditor";
 import { ResultTable } from "./ResultTable";
 import { IconPlay, IconReset } from "./Icons";
 
+export function DbStatus({ ready, error }: { ready: boolean; error: string | null }) {
+  if (error)
+    return (
+      <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+        <b>SQLite konnte nicht starten:</b> {error}. Bitte Seite neu laden. Wenn das nicht hilft: Werbeblocker für diese Seite ausschalten oder einen anderen Browser testen.
+      </div>
+    );
+  if (!ready) return <p className="animate-pulse text-xs text-slate-400">SQLite wird geladen …</p>;
+  return null;
+}
+
 export function ResultView({ res }: { res: RunResult | null }) {
   if (!res) return null;
   if (!res.ok)
@@ -29,9 +40,8 @@ export function ResultView({ res }: { res: RunResult | null }) {
   );
 }
 
-/** Kleiner Editor zum Ausprobieren direkt in der Lektion. */
 export function SqlRunner({ initial, rows = 4 }: { initial: string; rows?: number }) {
-  const { db, ready, reset } = useDb();
+  const { db, ready, error, reset } = useDb();
   const [sql, setSql] = useState(initial);
   const [res, setRes] = useState<RunResult | null>(null);
   const run = () => db && setRes(runSql(db, sql));
@@ -43,6 +53,7 @@ export function SqlRunner({ initial, rows = 4 }: { initial: string; rows?: numbe
         <button className="btn-ghost" onClick={() => { reset(); setSql(initial); setRes(null); }}><IconReset width={14} /> Zurücksetzen</button>
         <span className="ml-auto hidden text-xs text-slate-400 sm:block"><span className="kbd">Strg</span> + <span className="kbd">Enter</span></span>
       </div>
+      <DbStatus ready={ready} error={error} />
       <ResultView res={res} />
     </div>
   );

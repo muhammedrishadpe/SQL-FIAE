@@ -8,6 +8,7 @@ import { SqlEditor, highlight } from "@/components/SqlEditor";
 import { ResultTable } from "@/components/ResultTable";
 import { IconCheck, IconX } from "@/components/Icons";
 import { SCHEMA_OVERVIEW } from "@/lib/seed";
+import { AiHelper } from "@/components/AiHelper";
 
 export default function Pruefung() {
   const [idx, setIdx] = useState(0);
@@ -20,9 +21,13 @@ export default function Pruefung() {
 
   const submit = async () => {
     setBusy(true);
-    const res = await grade(ex, answers[ex.id] ?? "");
-    setGrades((s) => ({ ...s, [ex.id]: res }));
-    markExercise(ex.id, res.correct);
+    try {
+      const res = await grade(ex, answers[ex.id] ?? "");
+      setGrades((s) => ({ ...s, [ex.id]: res }));
+      markExercise(ex.id, res.correct);
+    } catch (e) {
+      setGrades((s) => ({ ...s, [ex.id]: { correct: false, hints: [], error: `SQLite konnte nicht starten (${(e as Error).message}). Bitte Seite neu laden.` } }));
+    }
     setBusy(false);
   };
 
@@ -32,7 +37,7 @@ export default function Pruefung() {
         Wie in der AP2: Lies die Situation, schreibe die vollständige SQL-Anweisung selbst. Nach dem Abgeben vergleicht SQLite dein Ergebnis mit der Musterlösung.
       </PageHeader>
 
-      <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr]">
         <aside className="space-y-1.5">
           {EXERCISES.map((e, i) => {
             const solved = progress.exercises[e.id];
@@ -63,7 +68,7 @@ export default function Pruefung() {
             <p className="mt-2 leading-7 text-slate-700 dark:text-slate-300">{ex.aufgabe}</p>
             <details className="mt-4 text-sm">
               <summary className="cursor-pointer font-medium text-brand-600 dark:text-brand-300">Tabellenstruktur anzeigen</summary>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {SCHEMA_OVERVIEW.map((t) => (
                   <div key={t.table} className="rounded-lg border border-slate-200 p-2.5 font-mono text-xs dark:border-white/10">
                     <b>{t.table}</b>({t.cols.join(", ")})
@@ -80,7 +85,7 @@ export default function Pruefung() {
             </div>
             <SqlEditor plain rows={7} value={answers[ex.id] ?? ""} onChange={(v) => setAnswers((s) => ({ ...s, [ex.id]: v }))} onRun={submit} placeholder="SELECT …" />
             <div className="flex flex-wrap gap-2">
-              <button className="btn-primary" onClick={submit} disabled={busy}>Abgeben & korrigieren</button>
+              <button className="btn-primary" onClick={submit} disabled={busy}>{busy ? "Wird geprüft …" : "Abgeben & korrigieren"}</button>
               {idx < EXERCISES.length - 1 && <button className="btn-ghost" onClick={() => setIdx(idx + 1)}>Nächste Aufgabe →</button>}
             </div>
           </div>
@@ -99,15 +104,27 @@ export default function Pruefung() {
               </div>
 
               {!g.correct && g.user && g.expected && !ex.check && (
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div><p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Dein Ergebnis</p><ResultTable result={g.user} maxHeight={260} /></div>
                   <div><p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Erwartetes Ergebnis</p><ResultTable result={g.expected} maxHeight={260} /></div>
                 </div>
               )}
 
+              {!g.correct && (
+                <AiHelper
+                  actions={[
+                    {
+                      label: "Warum ist meine Lösung falsch?",
+                      prompt: () => `Prüfungsaufgabe: ${ex.aufgabe}\n\nMeine Lösung:\n${answers[ex.id] ?? ""}\n\n${g.error ? `Fehlermeldung: ${g.error}` : `Hinweise der Korrektur: ${g.hints.join(" ")}`}\n\nMusterlösung:\n${ex.loesung}\n\nErkläre mir kurz, worin sich meine Lösung von der Musterlösung unterscheidet und was ich mir merken sollte.`,
+                    },
+                  ]}
+                  note="Auch eine KI irrt sich mal. Die Musterlösung unten ist verbindlich."
+                />
+              )}
+
               <div className="card p-5">
                 <p className="mb-2 text-sm font-semibold">Musterlösung</p>
-                <pre className="overflow-x-auto rounded-xl bg-slate-50 p-4 font-mono text-[13px] leading-6 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(ex.loesung) }} />
+                <pre translate="no" className="overflow-x-auto rounded-xl bg-slate-50 p-4 font-mono text-[13px] leading-6 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(ex.loesung) }} />
                 <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300"><b>Erklärung:</b> {ex.erklaerung}</p>
               </div>
             </div>

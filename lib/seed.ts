@@ -1,4 +1,3 @@
-// Beispieldatenbank: kleiner Onlineshop + Firma (typische IHK-Szenarien)
 export const SEED_SQL = `
 PRAGMA foreign_keys = ON;
 

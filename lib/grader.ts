@@ -26,7 +26,7 @@ async function execute(sql: string, ex: Exercise) {
   }
 }
 
-/** Bewertet eine Abgabe, indem Ergebnis bzw. Datenbankzustand mit der Musterlösung verglichen wird. */
+// vergleicht Ergebnis (bzw. DB-Zustand nach DML/DDL) mit der Musterlösung
 export async function grade(ex: Exercise, sql: string): Promise<Grade> {
   if (!sql.trim()) return { correct: false, hints: ["Bitte eine SQL-Anweisung eingeben."] };
   const expected = await execute(ex.loesung, ex);

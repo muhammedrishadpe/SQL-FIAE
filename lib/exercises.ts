@@ -6,10 +6,8 @@ export type Exercise = {
   aufgabe: string;
   loesung: string;
   erklaerung: string;
-  /** Reihenfolge der Zeilen ist Teil der Aufgabe (ORDER BY gefordert) */
-  ordered?: boolean;
-  /** Bei DML/DDL: Prüfabfragen, die nach der Ausführung den Zustand vergleichen */
-  check?: string[];
+  ordered?: boolean; // Reihenfolge zählt (ORDER BY gefordert)
+  check?: string[]; // für DML/DDL: Abfragen, die den Zustand danach vergleichen
 };
 
 export const EXERCISES: Exercise[] = [
