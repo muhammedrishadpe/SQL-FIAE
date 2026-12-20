@@ -26,7 +26,7 @@ export function ExecutionOrder() {
 
   const activeKw = STEPS[step]?.kw;
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <div>
         <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">So schreibst du es</p>
         <div className="space-y-1.5 rounded-2xl border border-slate-200 bg-white p-4 font-mono text-sm dark:border-white/10 dark:bg-[#0a0c16]">

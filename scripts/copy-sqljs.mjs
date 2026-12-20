@@ -1,4 +1,4 @@
-// Kopiert die SQL.js-Dateien (WebAssembly) nach /public, damit der Browser sie laden kann.
+// sql.js muss als statische Datei unter /public liegen
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 const src = "node_modules/sql.js/dist/";
 if (existsSync(src)) {

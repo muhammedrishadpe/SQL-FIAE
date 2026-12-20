@@ -19,7 +19,7 @@ export function SelectWhere() {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-3">
           <p className="text-sm font-semibold">1 · SELECT – Spalten wählen <span className="font-normal text-slate-500">(Projektion)</span></p>
           <div className="flex flex-wrap gap-2">
@@ -43,7 +43,7 @@ export function SelectWhere() {
             <span className="w-14 text-right font-mono text-sm font-semibold text-orange-500">{min}</span>
           </div>
         </div>
-        <pre className="rounded-xl border border-slate-200 bg-white p-4 font-mono text-[13px] leading-6 dark:border-white/10 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(sql) }} />
+        <pre translate="no" className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 font-mono text-[13px] leading-6 dark:border-white/10 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(sql) }} />
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">

@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Database } from "sql.js";
 import { createSeededDb } from "./sql";
 
-/** Eigene, frisch befüllte SQLite-Datenbank im Browser. */
 export function useDb() {
   const ref = useRef<Database | null>(null);
   const [ready, setReady] = useState(false);
@@ -12,6 +11,7 @@ export function useDb() {
 
   const reset = useCallback(async () => {
     setReady(false);
+    setError(null);
     try {
       ref.current?.close();
       ref.current = await createSeededDb();

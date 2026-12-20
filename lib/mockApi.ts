@@ -2,14 +2,7 @@
 import type { Database } from "sql.js";
 import { loadSqlJs } from "./sql";
 
-/*
- * Simuliertes Backend für die Frontend→DB-Demo.
- * GitHub Pages kann nur statische Dateien ausliefern, daher läuft die "API"
- * hier im Browser. Sie verhält sich wie eine echte REST-API: Sie bekommt
- * Methode, URL und JSON-Body, validiert die Eingaben, führt parametrisiertes
- * SQL (mit ?-Platzhaltern) auf SQLite aus und antwortet mit Status + JSON.
- * Die Daten bleiben im localStorage erhalten.
- */
+// GitHub Pages hat keinen Server, deshalb spielt diese Datei die REST-API im Browser nach.
 
 export type ApiResponse = { status: number; json: { sql?: string; params?: unknown[]; data?: unknown; error?: string } };
 type Row = { id: number; titel: string; erledigt: boolean };
@@ -22,7 +15,7 @@ function getDb() {
     if (saved) {
       try {
         return new SQL.Database(Uint8Array.from(atob(saved), (c) => c.charCodeAt(0)));
-      } catch { /* defekte Daten → neu anlegen */ }
+      } catch {}
     }
     const db = new SQL.Database();
     db.run(`CREATE TABLE aufgabe (
@@ -57,7 +50,6 @@ function all(db: Database): Row[] {
 const ok = (sql: string, params: unknown[], data: unknown, status = 200): ApiResponse => ({ status, json: { sql, params, data } });
 const fail = (status: number, error: string): ApiResponse => ({ status, json: { error } });
 
-/** Entspricht einem Request an /api/aufgaben auf einem echten Server. */
 export async function apiRequest(method: string, url: string, body?: unknown): Promise<ApiResponse> {
   const db = await getDb();
   const b = (body ?? {}) as Record<string, unknown>;

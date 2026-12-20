@@ -62,7 +62,6 @@ body {
   @apply rounded-md bg-brand-50 px-1.5 py-0.5 font-mono text-[0.85em] text-brand-700 dark:bg-brand-500/15 dark:text-brand-300;
 }
 
-/* SQL-Syntaxfarben */
 .tok-kw { color: #a78bfa; font-weight: 600; }
 .tok-fn { color: #38bdf8; }
 .tok-str { color: #34d399; }
@@ -75,5 +74,10 @@ html:not(.dark) .tok-num { color: #ea580c; }
 
 ::selection { background: rgb(99 102 241 / .3); }
 
-/* Keine Ligaturen im Code: != und <= sollen so aussehen, wie man sie tippt */
+/* != und <= sollen nicht zu ≠ und ≤ werden */
 code, pre, textarea, .font-mono { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+/* iOS zoomt bei Eingabefeldern unter 16px automatisch rein */
+@media (max-width: 639px) {
+  input, select { font-size: 16px !important; }
+}
