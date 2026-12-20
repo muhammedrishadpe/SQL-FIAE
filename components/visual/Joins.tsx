@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { highlight } from "../SqlEditor";
+import { useLang } from "@/lib/i18n";
 
 const KUNDEN = [[1, "Lena Koch"], [2, "Max Richter"], [3, "Sofia Klein"], [4, "Tim Wolf"], [5, "Mia Neumann"]] as const;
 const BEST = [[1, 1, "2024-01-12"], [2, 1, "2024-02-03"], [3, 2, "2024-02-14"], [4, 3, "2024-03-01"], [5, 4, "2024-03-09"], [6, 2, "2024-04-22"]] as const;
@@ -26,6 +27,7 @@ function Venn({ mode }: { mode: Mode }) {
 export function Joins() {
   const [mode, setMode] = useState<Mode>("INNER");
   const [hover, setHover] = useState<number | null>(null);
+  const { tr } = useLang();
   const result = KUNDEN.flatMap(([kid, name]) => {
     const m = BEST.filter((b) => b[1] === kid);
     if (m.length) return m.map((b) => ({ kid, name, bid: b[0] as number | null, datum: b[2] as string | null }));
@@ -44,11 +46,11 @@ export function Joins() {
         </div>
         <Venn mode={mode} />
         <p className="max-w-xs text-sm text-slate-600 dark:text-slate-400">
-          {mode === "INNER" ? "Nur Kunden MIT Bestellung. Mia hat keine → fällt raus." : "ALLE Kunden. Mia hat keine Bestellung → Bestellspalten werden NULL."}
+          {mode === "INNER" ? tr("Nur Kunden MIT Bestellung. Mia hat keine → fällt raus.", "Only customers WITH an order. Mia has none → she drops out.") : tr("ALLE Kunden. Mia hat keine Bestellung → Bestellspalten werden NULL.", "ALL customers. Mia has no order → the order columns become NULL.")}
         </p>
       </div>
       <pre translate="no" className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 font-mono text-[13px] leading-6 dark:border-white/10 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(sql) }} />
-      <p className="text-xs text-slate-500">Tipp: Tippe auf einen Kunden (oder fahre mit der Maus drüber) – passende Bestellungen und Ergebniszeilen leuchten auf.</p>
+      <p className="text-xs text-slate-500">{tr("Tipp: Tippe auf einen Kunden (oder fahre mit der Maus drüber) – passende Bestellungen und Ergebniszeilen leuchten auf.", "Tip: tap a customer (or hover with the mouse) – matching orders and result rows light up.")}</p>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1fr_1.4fr]">
         <MiniTable title="kunde" head={["kunde_id PK", "name"]}>
@@ -65,7 +67,7 @@ export function Joins() {
             </tr>
           ))}
         </MiniTable>
-        <MiniTable title={`Ergebnis · ${result.length} Zeilen`} head={["name", "bestellung_id", "datum"]} accent>
+        <MiniTable title={tr(`Ergebnis · ${result.length} Zeilen`, `Result · ${result.length} rows`)} head={["name", "bestellung_id", "datum"]} accent>
           {result.map((r) => (
             <tr key={`${mode}-${r.kid}-${r.bid}`} className={`animate-fade-up border-t border-slate-100 transition dark:border-white/5 ${hl(r.kid)}`}>
               <td className="px-3 py-1.5">{r.name}</td>

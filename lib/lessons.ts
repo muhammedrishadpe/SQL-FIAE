@@ -1,3 +1,6 @@
+import type { Lang } from "./i18n";
+import { LESSONS_EN, LEVEL_EN } from "./lessons.en";
+
 export type Lesson = {
   id: string;
   title: string;
@@ -210,3 +213,9 @@ export const LESSONS: Lesson[] = [
     merke: "Einzelwert-Subquery → =, >, <. Listen-Subquery → IN / NOT IN / EXISTS.",
   },
 ];
+
+export function localizeLesson(l: Lesson, lang: Lang) {
+  if (lang === "de") return { ...l, levelLabel: l.level as string, visualLabel: l.visual?.label };
+  const { visual, ...en } = LESSONS_EN[l.id];
+  return { ...l, ...en, levelLabel: LEVEL_EN[l.level] as string, visualLabel: visual ?? l.visual?.label };
+}

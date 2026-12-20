@@ -2,6 +2,7 @@
 import type { QueryExecResult } from "sql.js";
 import { createSeededDb, translateError } from "./sql";
 import type { Exercise } from "./exercises";
+import type { Lang } from "./i18n";
 
 export type Grade = {
   correct: boolean;
@@ -27,14 +28,15 @@ async function execute(sql: string, ex: Exercise) {
 }
 
 // vergleicht Ergebnis (bzw. DB-Zustand nach DML/DDL) mit der Musterlösung
-export async function grade(ex: Exercise, sql: string): Promise<Grade> {
-  if (!sql.trim()) return { correct: false, hints: ["Bitte eine SQL-Anweisung eingeben."] };
+export async function grade(ex: Exercise, sql: string, lang: Lang = "de"): Promise<Grade> {
+  const tr = (de: string, en: string) => (lang === "en" ? en : de);
+  if (!sql.trim()) return { correct: false, hints: [tr("Bitte eine SQL-Anweisung eingeben.", "Please enter an SQL statement.")] };
   const expected = await execute(ex.loesung, ex);
   let user: QueryExecResult[];
   try {
     user = await execute(sql, ex);
   } catch (e) {
-    return { correct: false, hints: [], error: translateError((e as Error).message), expected: expected[0] };
+    return { correct: false, hints: [], error: translateError((e as Error).message, lang), expected: expected[0] };
   }
   const hints: string[] = [];
   let correct = true;
@@ -46,11 +48,11 @@ export async function grade(ex: Exercise, sql: string): Promise<Grade> {
   });
   if (!correct && !ex.check) {
     const u = user[0], e = expected[0];
-    if (u.columns.length !== e.columns.length) hints.push(`Du gibst ${u.columns.length} Spalte(n) aus, erwartet sind ${e.columns.length}.`);
-    if (u.values.length !== e.values.length) hints.push(`Dein Ergebnis hat ${u.values.length} Zeile(n), erwartet sind ${e.values.length}.`);
-    else if (ex.ordered) hints.push("Prüfe die Sortierung (ORDER BY) und die Werte.");
-    else hints.push("Anzahl stimmt, aber die Werte unterscheiden sich – prüfe Bedingungen und Berechnungen.");
+    if (u.columns.length !== e.columns.length) hints.push(tr(`Du gibst ${u.columns.length} Spalte(n) aus, erwartet sind ${e.columns.length}.`, `You return ${u.columns.length} column(s), expected ${e.columns.length}.`));
+    if (u.values.length !== e.values.length) hints.push(tr(`Dein Ergebnis hat ${u.values.length} Zeile(n), erwartet sind ${e.values.length}.`, `Your result has ${u.values.length} row(s), expected ${e.values.length}.`));
+    else if (ex.ordered) hints.push(tr("Prüfe die Sortierung (ORDER BY) und die Werte.", "Check the sort order (ORDER BY) and the values."));
+    else hints.push(tr("Anzahl stimmt, aber die Werte unterscheiden sich – prüfe Bedingungen und Berechnungen.", "The row count is right but the values differ – check your conditions and calculations."));
   }
-  if (!correct && ex.check) hints.push("Der Zustand der Datenbank nach deiner Anweisung entspricht nicht der Erwartung.");
+  if (!correct && ex.check) hints.push(tr("Der Zustand der Datenbank nach deiner Anweisung entspricht nicht der Erwartung.", "The database state after your statement is not what was expected."));
   return { correct, hints, user: user[0], expected: expected[0] };
 }

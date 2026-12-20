@@ -1,3 +1,6 @@
+import type { Lang } from "./i18n";
+import { EXERCISES_EN } from "./exercises.en";
+
 export type Exercise = {
   id: string;
   titel: string;
@@ -87,3 +90,5 @@ export const EXERCISES: Exercise[] = [
     check: ["SELECT mitarbeiter_id FROM mitarbeiter ORDER BY mitarbeiter_id"],
   },
 ];
+
+export const localizeExercise = (e: Exercise, lang: Lang): Exercise => (lang === "de" ? e : { ...e, ...EXERCISES_EN[e.id] });

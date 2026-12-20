@@ -4,6 +4,8 @@ import { LESSONS } from "@/lib/lessons";
 import { useProgress } from "@/lib/progress";
 import { PageHeader } from "@/components/PageHeader";
 import { IconCheck } from "@/components/Icons";
+import { useLang } from "@/lib/i18n";
+import { localizeLesson } from "@/lib/lessons";
 
 const LEVEL_STYLE = {
   Einsteiger: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
@@ -13,13 +15,15 @@ const LEVEL_STYLE = {
 
 export default function Lektionen() {
   const { progress } = useProgress();
+  const { lang, tr } = useLang();
   return (
     <>
-      <PageHeader eyebrow="Lernpfad" title="SQL Schritt für Schritt">
-        Arbeite die Lektionen der Reihe nach durch. Jede Lektion hat Theorie, Syntax, ein Live-Beispiel und einen Merksatz für die Prüfung.
+      <PageHeader eyebrow={tr("Lernpfad", "Learning path")} title={tr("SQL Schritt für Schritt", "SQL step by step")}>
+        {tr("Arbeite die Lektionen der Reihe nach durch. Jede Lektion hat Theorie, Syntax, ein Live-Beispiel und einen Merksatz für die Prüfung.", "Work through the lessons in order. Each lesson has theory, syntax, a live example and a key takeaway for the exam.")}
       </PageHeader>
       <ol className="relative space-y-3 before:absolute before:bottom-6 before:left-[27px] before:top-6 before:w-px before:bg-gradient-to-b before:from-brand-400 before:to-fuchsia-400/20">
-        {LESSONS.map((l, i) => {
+        {LESSONS.map((raw, i) => {
+          const l = localizeLesson(raw, lang);
           const done = progress.lessons.includes(l.id);
           return (
             <li key={l.id} className="animate-fade-up" style={{ animationDelay: `${i * 35}ms` }}>
@@ -30,7 +34,7 @@ export default function Lektionen() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-semibold text-slate-900 group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-300">{l.title}</h3>
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${LEVEL_STYLE[l.level]}`}>{l.level}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${LEVEL_STYLE[l.level]}`}>{l.levelLabel}</span>
                   </div>
                   <p className="truncate text-sm text-slate-500 dark:text-slate-400">{l.kurz}</p>
                 </div>
