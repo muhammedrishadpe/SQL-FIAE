@@ -1,36 +1,53 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ask, hasWebGPU, loadEngine, MODEL_SIZE } from "@/lib/ai";
-import { IconBulb } from "./Icons";
+import { createPortal } from "react-dom";
+import { ask, loadPuter } from "@/lib/ai";
+import { IconBulb, IconX } from "./Icons";
 
 type Action = { label: string; prompt: () => string };
-type State = "checking" | "unsupported" | "idle" | "loading" | "ready" | "thinking";
+type State = "off" | "connecting" | "ready" | "thinking";
 
 export function AiHelper({ actions, note }: { actions: Action[]; note?: string }) {
-  const [state, setState] = useState<State>("checking");
-  const [progress, setProgress] = useState({ pct: 0, text: "" });
+  const [state, setState] = useState<State>("off");
+  const [popup, setPopup] = useState(false);
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
-  const [cached, setCached] = useState(false);
 
+  // Wer schon angemeldet ist, muss nicht nochmal klicken
   useEffect(() => {
-    setState(hasWebGPU() ? "idle" : "unsupported");
-    setCached(!!localStorage.getItem("ai-ready"));
+    if (window.puter?.auth.isSignedIn()) setState("ready");
   }, []);
 
-  useEffect(() => {
-    if (state !== "loading") return;
-    loadEngine((r) => setProgress({ pct: Math.round(r.progress * 100), text: r.text }))
-      .then(() => {
-        localStorage.setItem("ai-ready", "1");
-        setState("ready");
-      })
-      .catch((e) => {
-        setError(`Modell konnte nicht geladen werden: ${(e as Error).message}`);
-        setState("idle");
-      });
-  }, [state]);
+  const open = async () => {
+    setError(null);
+    try {
+      const puter = await loadPuter();
+      if (puter.auth.isSignedIn()) setState("ready");
+      else setPopup(true);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  const signIn = async () => {
+    setState("connecting");
+    try {
+      const puter = await loadPuter();
+      await puter.auth.signIn();
+      setPopup(false);
+      setState(puter.auth.isSignedIn() ? "ready" : "off");
+    } catch {
+      setError("Anmeldung abgebrochen oder vom Browser blockiert (Pop-ups erlauben).");
+      setState("off");
+    }
+  };
+
+  const signOut = () => {
+    window.puter?.auth.signOut();
+    setAnswer("");
+    setState("off");
+  };
 
   const run = async (prompt: string) => {
     setError(null);
@@ -39,57 +56,45 @@ export function AiHelper({ actions, note }: { actions: Action[]; note?: string }
     try {
       await ask(prompt, setAnswer);
     } catch (e) {
-      setError((e as Error).message);
+      const msg = (e as { message?: string; error?: { message?: string } })?.message ?? (e as { error?: { message?: string } })?.error?.message;
+      setError(msg ? `KI nicht erreichbar: ${msg}` : "KI nicht erreichbar. Bitte später nochmal versuchen.");
     }
     setState("ready");
   };
+
+  const busy = state === "thinking";
 
   return (
     <div className="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5 dark:border-violet-500/20 dark:from-violet-500/10 dark:to-transparent">
       <div className="flex items-center gap-2">
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white"><IconBulb width={16} /></span>
         <p className="font-semibold">KI-Tutor</p>
-        <span className="rounded-full bg-violet-500/10 px-2 py-0.5 text-[11px] font-semibold text-violet-700 dark:text-violet-300">kostenlos · läuft lokal</span>
+        <span className="rounded-full bg-violet-500/10 px-2 py-0.5 text-[11px] font-semibold text-violet-700 dark:text-violet-300">kostenlos</span>
+        {state !== "off" && state !== "connecting" && (
+          <button onClick={signOut} className="ml-auto text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">Abmelden</button>
+        )}
       </div>
 
-      {state === "unsupported" && (
-        <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
-          Dein Browser unterstützt kein WebGPU. Der KI-Tutor läuft aktuell in Chrome oder Edge (Desktop, aktuelle Version).
-        </p>
-      )}
-
-      {state === "idle" && (
+      {(state === "off" || state === "connecting") && (
         <div className="mt-3 space-y-3 text-sm text-slate-600 dark:text-slate-400">
-          <p>
-            Ein Open-Source-Sprachmodell (Qwen2.5, 1,5 Mrd. Parameter) läuft direkt in deinem Browser. Keine Anmeldung, keine Kosten, deine Eingaben verlassen den Rechner nicht.
-            {cached ? " Das Modell liegt schon im Browser-Cache." : ` Beim ersten Start werden ${MODEL_SIZE} heruntergeladen, danach kommt es aus dem Cache.`}
-          </p>
-          <button className="btn-primary" onClick={() => setState("loading")}>{cached ? "KI-Tutor starten" : "KI-Tutor laden"}</button>
+          <p>Lass dir Abfragen und Fehler von einer KI erklären oder stell eigene Fragen zu SQL.</p>
+          <button className="btn-primary" onClick={open}>KI-Tutor öffnen</button>
         </div>
       )}
 
-      {state === "loading" && (
-        <div className="mt-3 space-y-2">
-          <div className="h-2 overflow-hidden rounded-full bg-violet-100 dark:bg-white/10">
-            <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all" style={{ width: `${progress.pct}%` }} />
-          </div>
-          <p className="truncate text-xs text-slate-500">{progress.text || "Starte …"}</p>
-        </div>
-      )}
-
-      {(state === "ready" || state === "thinking") && (
+      {(state === "ready" || busy) && (
         <div className="mt-3 space-y-3">
           <div className="flex flex-wrap gap-2">
             {actions.map((a) => (
-              <button key={a.label} className="btn-ghost py-1.5 text-xs" disabled={state === "thinking"} onClick={() => run(a.prompt())}>{a.label}</button>
+              <button key={a.label} className="btn-ghost py-1.5 text-xs" disabled={busy} onClick={() => run(a.prompt())}>{a.label}</button>
             ))}
           </div>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (question.trim()) run(question); }}>
             <input value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Eigene Frage, z. B. Was ist der Unterschied zwischen WHERE und HAVING?"
-              className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-violet-400 dark:border-white/10 dark:bg-white/5" />
-            <button className="btn-ghost" disabled={state === "thinking" || !question.trim()}>Fragen</button>
+              className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-violet-400 dark:border-white/10 dark:bg-white/5" />
+            <button className="btn-ghost" disabled={busy || !question.trim()}>Fragen</button>
           </form>
-          {(answer || state === "thinking") && (
+          {(answer || busy) && (
             <div translate="no" className="notranslate whitespace-pre-wrap rounded-xl bg-white p-4 text-sm leading-6 text-slate-700 dark:bg-black/20 dark:text-slate-200">
               {answer || <span className="animate-pulse text-slate-400">denkt nach …</span>}
             </div>
@@ -99,6 +104,30 @@ export function AiHelper({ actions, note }: { actions: Action[]; note?: string }
       )}
 
       {error && <p className="mt-3 text-sm text-rose-600 dark:text-rose-400">{error}</p>}
+
+      {popup && createPortal(
+        <div className="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="ai-popup-title">
+          <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setPopup(false)} />
+          <div className="animate-pop relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#12152a]">
+            <button onClick={() => setPopup(false)} aria-label="Schließen" className="absolute right-4 top-4 text-slate-400 hover:text-slate-700 dark:hover:text-white"><IconX /></button>
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white"><IconBulb /></span>
+            <h2 id="ai-popup-title" className="mt-4 text-lg font-bold">KI-Tutor freischalten</h2>
+            <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+              <li>• Die KI läuft über <b>Puter</b>, einen kostenlosen Dienst. Dafür brauchst du ein <b>kostenloses Puter-Konto</b>.</li>
+              <li>• Die Anmeldung passiert in einem Fenster von Puter. Diese Seite sieht dein Passwort nie.</li>
+              <li>• Deine Fragen und SQL-Abfragen werden zur Beantwortung an Puter gesendet. Gib keine persönlichen Daten ein.</li>
+              <li>• Lektionen, Playground und Prüfung funktionieren auch ohne Anmeldung.</li>
+            </ul>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <button className="btn-primary" onClick={signIn} disabled={state === "connecting"}>
+                {state === "connecting" ? "Warte auf Anmeldung …" : "Mit Puter anmelden"}
+              </button>
+              <button className="btn-ghost" onClick={() => setPopup(false)}>Abbrechen</button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }

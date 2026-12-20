@@ -25,7 +25,7 @@ Einmalig nötig: im Repo unter **Settings → Pages → Build and deployment →
 | **Lektionen** | 14 Lektionen auf Deutsch (Grundlagen, CREATE, INSERT, SELECT, WHERE, ORDER BY, UPDATE, DELETE, Aggregate, GROUP BY, HAVING, PK/FK, JOINs, Unterabfragen) – jede mit Live-Editor und Merksatz |
 | **Visuell lernen** | Interaktives SELECT/WHERE, animierte Ausführungsreihenfolge, GROUP BY/HAVING Schritt für Schritt, INNER vs. LEFT JOIN mit Venn-Diagramm, ER-Diagramm |
 | **SQL-Playground** | Echtes SQLite (sql.js) im Browser, Schema-Browser, Beispielabfragen, deutsche Fehlermeldungen, Datenbank zurücksetzen |
-| **KI-Tutor** | Optional: Open-Source-Modell Qwen2.5 (1,5 B) läuft per WebLLM komplett im Browser. Kostenlos, ohne API-Key. Braucht WebGPU (aktuelles Chrome oder Edge am Desktop), lädt beim ersten Start ca. 1 GB |
+| **KI-Tutor** | Optional, über [Puter.js](https://docs.puter.com) (kostenlos, kein API-Key). Wer die KI nutzen will, meldet sich einmal mit einem kostenlosen Puter-Konto an. Fragen werden an Puter gesendet |
 | **IHK-Prüfung** | 11 Aufgaben ohne Syntax-Hervorhebung/Autovervollständigung. Bewertung durch Vergleich mit der Musterlösung (Ergebnis bzw. DB-Zustand), danach Lösung + Erklärung |
 | **Frontend → DB** | CRUD-App: React → HTTP-Request → API → parametrisiertes SQL → SQLite → JSON, mit animiertem Ablauf. Da GitHub Pages keinen Server hat, läuft die API simuliert im Browser (`lib/mockApi.ts`), Daten bleiben im localStorage |
 
