@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { highlight } from "@/components/SqlEditor";
 import { IconDb, IconStack, IconTerminal, IconX } from "@/components/Icons";
+import { apiRequest } from "@/lib/mockApi";
 
 type Aufgabe = { id: number; titel: string; erledigt: boolean };
 type Exchange = { method: string; url: string; body?: unknown; status?: number; sql?: string; params?: unknown[]; json?: unknown };
@@ -25,16 +26,17 @@ export default function Fullstack() {
   const [ex, setEx] = useState<Exchange | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function call(method: string, url: string, body?: unknown) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async function call(method: string, url: string, body?: unknown): Promise<any> {
     setError(null);
     setEx({ method, url, body });
-    const req = fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
-      .then(async (r) => ({ status: r.status, json: await r.json() }));
+    // Auf GitHub Pages gibt es keinen Server: die API läuft simuliert im Browser (lib/mockApi.ts).
+    const req = apiRequest(method, url, body);
     for (let i = 0; i < STAGES.length - 1; i++) { setStage(i); await sleep(450); }
     const { status, json } = await req;
     setEx({ method, url, body, status, sql: json.sql, params: json.params, json });
     setStage(STAGES.length - 1);
-    if (status >= 400) { setError(json.error); return null; }
+    if (status >= 400) { setError(json.error ?? "Fehler"); return null; }
     return json.data;
   }
 
@@ -59,7 +61,7 @@ export default function Fullstack() {
   return (
     <>
       <PageHeader eyebrow="Anwendungsentwicklung" title="Vom Klick bis zur Datenbank">
-        Was passiert, wenn du in einer React-App auf „Speichern“ klickst? Probiere die echte CRUD-App unten aus und beobachte jeden Schritt.
+        Was passiert, wenn du in einer React-App auf „Speichern“ klickst? Probiere die CRUD-App unten aus und beobachte jeden Schritt. Hinweis: Das Backend läuft hier simuliert im Browser (echtes SQLite, echte Platzhalter), weil GitHub Pages keinen Server hat.
       </PageHeader>
 
       {/* Ablaufdiagramm */}
@@ -136,7 +138,7 @@ export default function Fullstack() {
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Code title="Frontend: fetch() in React" code={`const res = await fetch("/api/aufgaben", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify({ titel }),\n});\nconst { data } = await res.json();\nsetItems([...items, data]); // UI neu rendern`} />
-        <Code title="Backend: API-Route (app/api/aufgaben/route.ts)" code={`export async function POST(req: Request) {\n  const { titel } = await req.json();\n  if (!titel) return Response.json({ error: "…" }, { status: 400 });\n  // ? = Platzhalter → kein SQL-Injection möglich\n  db.run("INSERT INTO aufgabe (titel) VALUES (?)", [titel]);\n  return Response.json({ data: neueAufgabe }, { status: 201 });\n}`} />
+        <Code title="Backend: So sähe die API-Route auf einem echten Server aus (Next.js)" code={`export async function POST(req: Request) {\n  const { titel } = await req.json();\n  if (!titel) return Response.json({ error: "…" }, { status: 400 });\n  // ? = Platzhalter → kein SQL-Injection möglich\n  db.run("INSERT INTO aufgabe (titel) VALUES (?)", [titel]);\n  return Response.json({ data: neueAufgabe }, { status: 201 });\n}`} />
       </div>
       <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-100">
         <b>Sicherheit (prüfungsrelevant):</b> Niemals Benutzereingaben direkt in SQL einsetzen (<code className="font-mono">{"\"… WHERE id = \" + id"}</code>) → SQL-Injection. Immer <b>Prepared Statements</b> mit Platzhaltern verwenden. Datenbank-Zugangsdaten gehören ins Backend (z. B. Umgebungsvariablen), nie ins Frontend.
