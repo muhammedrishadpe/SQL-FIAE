@@ -37,7 +37,7 @@ export default function Pruefung() {
         Wie in der AP2: Lies die Situation, schreibe die vollständige SQL-Anweisung selbst. Nach dem Abgeben vergleicht SQLite dein Ergebnis mit der Musterlösung.
       </PageHeader>
 
-      <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr]">
         <aside className="space-y-1.5">
           {EXERCISES.map((e, i) => {
             const solved = progress.exercises[e.id];
@@ -68,7 +68,7 @@ export default function Pruefung() {
             <p className="mt-2 leading-7 text-slate-700 dark:text-slate-300">{ex.aufgabe}</p>
             <details className="mt-4 text-sm">
               <summary className="cursor-pointer font-medium text-brand-600 dark:text-brand-300">Tabellenstruktur anzeigen</summary>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {SCHEMA_OVERVIEW.map((t) => (
                   <div key={t.table} className="rounded-lg border border-slate-200 p-2.5 font-mono text-xs dark:border-white/10">
                     <b>{t.table}</b>({t.cols.join(", ")})
@@ -104,7 +104,7 @@ export default function Pruefung() {
               </div>
 
               {!g.correct && g.user && g.expected && !ex.check && (
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div><p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Dein Ergebnis</p><ResultTable result={g.user} maxHeight={260} /></div>
                   <div><p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Erwartetes Ergebnis</p><ResultTable result={g.expected} maxHeight={260} /></div>
                 </div>

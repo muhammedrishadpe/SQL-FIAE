@@ -61,20 +61,20 @@ export default function Fullstack() {
         Was passiert, wenn du in einer React-App auf „Speichern“ klickst? Probiere die CRUD-App unten aus und beobachte jeden Schritt. Hinweis: Das Backend läuft hier simuliert im Browser (echtes SQLite, echte Platzhalter), weil GitHub Pages keinen Server hat.
       </PageHeader>
 
-      <div className="card mb-6 overflow-x-auto p-6">
-        <div className="relative flex min-w-[760px] items-stretch justify-between gap-2">
+      <div className="card mb-6 overflow-x-auto p-4 sm:p-6">
+        <div className="relative flex flex-col gap-2 sm:min-w-[760px] sm:flex-row sm:items-stretch sm:justify-between">
           {STAGES.map((s, i) => {
             const on = i === stage, done = i < stage;
             const Icon = i === 0 || i === 5 ? IconStack : i === 4 ? IconDb : IconTerminal;
             return (
               <div key={s.label} className="flex flex-1 items-center">
-                <div className={`flex-1 rounded-2xl border p-3 text-center transition-all duration-300 ${on ? "scale-105 border-brand-400 bg-brand-500 text-white shadow-xl shadow-brand-500/30" : done ? "border-brand-200 bg-brand-50 dark:border-brand-500/30 dark:bg-brand-500/10" : "border-slate-200 dark:border-white/10"}`}>
+                <div className={`flex-1 rounded-2xl border p-3 text-center transition-all duration-300 ${on ? "sm:scale-105 border-brand-400 bg-brand-500 text-white shadow-xl shadow-brand-500/30" : done ? "border-brand-200 bg-brand-50 dark:border-brand-500/30 dark:bg-brand-500/10" : "border-slate-200 dark:border-white/10"}`}>
                   <Icon className={`mx-auto mb-1 ${on ? "text-white" : "text-brand-500"}`} />
                   <p className="text-xs font-bold">{s.label}</p>
                   <p className={`text-[11px] ${on ? "text-white/80" : "text-slate-500"}`}>{s.sub}</p>
                 </div>
                 {i < STAGES.length - 1 && (
-                  <div className="relative mx-1 h-1 w-6 rounded-full bg-slate-200 dark:bg-white/10">
+                  <div className="relative mx-1 hidden h-1 w-6 rounded-full bg-slate-200 sm:block dark:bg-white/10">
                     <div className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-brand-500 to-fuchsia-500 transition-all duration-300 ${done || on ? "w-full" : "w-0"}`} />
                   </div>
                 )}
@@ -84,13 +84,13 @@ export default function Fullstack() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="card p-6">
           <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">Frontend (React)</p>
           <h2 className="mb-4 text-lg font-bold">Meine Lernaufgaben</h2>
           <form onSubmit={add} className="mb-4 flex gap-2">
             <input value={titel} onChange={(e) => setTitel(e.target.value)} placeholder="Neue Aufgabe …" maxLength={120}
-              className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10 dark:border-white/10 dark:bg-white/5" />
+              className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10 dark:border-white/10 dark:bg-white/5" />
             <button className="btn-primary" disabled={!titel.trim()}>Hinzufügen</button>
           </form>
           {error && <p className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">{error}</p>}
@@ -114,11 +114,11 @@ export default function Fullstack() {
               <Block title="① HTTP-Request (Browser → Server)">
                 <span className={`mr-2 rounded px-1.5 py-0.5 text-[11px] font-bold text-white ${METHOD_COLOR[ex.method]}`}>{ex.method}</span>
                 <span className="font-mono text-sm">{ex.url}</span>
-                {ex.body !== undefined && <pre translate="no" className="mt-2 font-mono text-xs text-slate-500">{JSON.stringify(ex.body, null, 2)}</pre>}
+                {ex.body !== undefined && <pre translate="no" className="mt-2 overflow-x-auto font-mono text-xs text-slate-500">{JSON.stringify(ex.body, null, 2)}</pre>}
               </Block>
               <Block title="② SQL im Backend (parametrisiert)">
                 {ex.sql ? <>
-                  <pre translate="no" className="font-mono text-[13px]" dangerouslySetInnerHTML={{ __html: highlight(ex.sql) }} />
+                  <pre translate="no" className="overflow-x-auto font-mono text-[13px]" dangerouslySetInnerHTML={{ __html: highlight(ex.sql) }} />
                   <p className="mt-1 font-mono text-xs text-slate-500">Parameter: {JSON.stringify(ex.params)}</p>
                 </> : <p className="text-sm text-slate-400">wird ausgeführt …</p>}
               </Block>
@@ -130,7 +130,7 @@ export default function Fullstack() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Code title="Frontend: fetch() in React" code={`const res = await fetch("/api/aufgaben", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify({ titel }),\n});\nconst { data } = await res.json();\nsetItems([...items, data]); // UI neu rendern`} />
         <Code title="Backend: So sähe die API-Route auf einem echten Server aus (Next.js)" code={`export async function POST(req: Request) {\n  const { titel } = await req.json();\n  if (!titel) return Response.json({ error: "…" }, { status: 400 });\n  // ? = Platzhalter → kein SQL-Injection möglich\n  db.run("INSERT INTO aufgabe (titel) VALUES (?)", [titel]);\n  return Response.json({ data: neueAufgabe }, { status: 201 });\n}`} />
       </div>

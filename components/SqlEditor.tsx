@@ -32,7 +32,7 @@ type Props = {
 
 export function SqlEditor({ value, onChange, onRun, rows = 8, plain, placeholder }: Props) {
   // pre und textarea liegen in derselben Grid-Zelle, damit Zeilenumbrüche immer übereinstimmen
-  const shared = "col-start-1 row-start-1 m-0 w-full whitespace-pre-wrap break-words p-4 font-mono text-[13.5px] leading-6";
+  const shared = "col-start-1 row-start-1 m-0 w-full whitespace-pre-wrap break-words p-4 font-mono text-base leading-6 sm:text-[13.5px]";
 
   const onKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
@@ -50,7 +50,7 @@ export function SqlEditor({ value, onChange, onRun, rows = 8, plain, placeholder
   return (
     <div
       translate="no"
-      className="notranslate grid max-h-[480px] overflow-auto rounded-xl border border-slate-200 bg-slate-50 focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-500/10 dark:border-white/10 dark:bg-[#0a0c16]"
+      className="notranslate grid grid-cols-1 max-h-[480px] overflow-auto rounded-xl border border-slate-200 bg-slate-50 focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-500/10 dark:border-white/10 dark:bg-[#0a0c16]"
       style={{ minHeight: `calc(${rows} * 1.5rem + 2rem)` }}
     >
       <pre translate="no" aria-hidden className={`${shared} pointer-events-none text-slate-800 dark:text-slate-200 ${plain ? "invisible" : ""}`}

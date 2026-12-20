@@ -47,13 +47,13 @@ export function Joins() {
           {mode === "INNER" ? "Nur Kunden MIT Bestellung. Mia hat keine → fällt raus." : "ALLE Kunden. Mia hat keine Bestellung → Bestellspalten werden NULL."}
         </p>
       </div>
-      <pre translate="no" className="rounded-xl border border-slate-200 bg-white p-4 font-mono text-[13px] leading-6 dark:border-white/10 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(sql) }} />
-      <p className="text-xs text-slate-500">Tipp: Fahre mit der Maus über einen Kunden – passende Bestellungen und Ergebniszeilen leuchten auf.</p>
+      <pre translate="no" className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 font-mono text-[13px] leading-6 dark:border-white/10 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(sql) }} />
+      <p className="text-xs text-slate-500">Tipp: Tippe auf einen Kunden (oder fahre mit der Maus drüber) – passende Bestellungen und Ergebniszeilen leuchten auf.</p>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1fr_1.4fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1fr_1.4fr]">
         <MiniTable title="kunde" head={["kunde_id PK", "name"]}>
           {KUNDEN.map(([id, n]) => (
-            <tr key={id} onMouseEnter={() => setHover(id)} onMouseLeave={() => setHover(null)} className={`cursor-pointer border-t border-slate-100 transition dark:border-white/5 ${hl(id)}`}>
+            <tr key={id} onMouseEnter={() => setHover(id)} onMouseLeave={() => setHover(null)} onClick={() => setHover((h) => (h === id ? null : id))} className={`cursor-pointer border-t border-slate-100 transition dark:border-white/5 ${hl(id)}`}>
               <td className="px-3 py-1.5 font-mono font-semibold text-brand-600 dark:text-brand-300">{id}</td><td className="px-3 py-1.5">{n}</td>
             </tr>
           ))}
