@@ -27,7 +27,7 @@ export default function Home() {
     <div className="space-y-10">
       <section className="animate-fade-up relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-white to-brand-50 p-8 sm:p-10 dark:border-white/10 dark:from-[#12152a] dark:via-[#0f1224] dark:to-[#1b1640]">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-fuchsia-500/20 blur-3xl" />
-        <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+        <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" /> 100 % kostenlos · läuft komplett im Browser
@@ -62,7 +62,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[
           { label: "Lektionen abgeschlossen", value: `${progress.lessons.length}/${LESSONS.length}`, pct: progress.lessons.length / LESSONS.length },
           { label: "Prüfungsaufgaben gelöst", value: `${solved}/${EXERCISES.length}`, pct: solved / EXERCISES.length },
@@ -80,7 +80,7 @@ export default function Home() {
 
       <section>
         <h2 className="mb-4 text-lg font-semibold">Alles, was du für SQL in der Prüfung brauchst</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({ href, icon: I, title, text, color }, i) => (
             <Link key={href} href={href} className="card group animate-fade-up p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/10" style={{ animationDelay: `${i * 60}ms` }}>
               <span className={`grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br ${color} text-white shadow-lg`}><I /></span>
