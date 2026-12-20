@@ -1,0 +1,49 @@
+"use client";
+import { useState } from "react";
+import { useDb } from "@/lib/useDb";
+import { runSql, type RunResult } from "@/lib/sql";
+import { SqlEditor } from "./SqlEditor";
+import { ResultTable } from "./ResultTable";
+import { IconPlay, IconReset } from "./Icons";
+
+export function ResultView({ res }: { res: RunResult | null }) {
+  if (!res) return null;
+  if (!res.ok)
+    return (
+      <div className="animate-pop rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+        <b>Fehler:</b> {res.error}
+      </div>
+    );
+  if (res.results.length === 0)
+    return (
+      <div className="animate-pop rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+        ✓ Ausgeführt · {res.changes} Zeile(n) betroffen · {res.ms.toFixed(1)} ms
+      </div>
+    );
+  const last = res.results[res.results.length - 1];
+  return (
+    <div className="space-y-2">
+      <ResultTable result={last} />
+      <p className="text-xs text-slate-500">{last.values.length} Zeile(n) · {res.ms.toFixed(1)} ms</p>
+    </div>
+  );
+}
+
+/** Kleiner Editor zum Ausprobieren direkt in der Lektion. */
+export function SqlRunner({ initial, rows = 4 }: { initial: string; rows?: number }) {
+  const { db, ready, reset } = useDb();
+  const [sql, setSql] = useState(initial);
+  const [res, setRes] = useState<RunResult | null>(null);
+  const run = () => db && setRes(runSql(db, sql));
+  return (
+    <div className="card space-y-3 p-4">
+      <SqlEditor value={sql} onChange={setSql} onRun={run} rows={rows} />
+      <div className="flex flex-wrap items-center gap-2">
+        <button className="btn-primary" onClick={run} disabled={!ready}><IconPlay width={14} /> Ausführen</button>
+        <button className="btn-ghost" onClick={() => { reset(); setSql(initial); setRes(null); }}><IconReset width={14} /> Zurücksetzen</button>
+        <span className="ml-auto hidden text-xs text-slate-400 sm:block"><span className="kbd">Strg</span> + <span className="kbd">Enter</span></span>
+      </div>
+      <ResultView res={res} />
+    </div>
+  );
+}
