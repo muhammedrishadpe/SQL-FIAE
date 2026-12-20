@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --animate-fade-up: fade-up .5s cubic-bezier(.2,.8,.2,1) both;
+  --animate-pop: pop .35s cubic-bezier(.2,.8,.2,1) both;
+  --animate-flow: flow 1.6s linear infinite;
+  @keyframes fade-up { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+  @keyframes pop { from { opacity: 0; transform: scale(.92) } to { opacity: 1; transform: none } }
+  @keyframes flow { to { stroke-dashoffset: -24 } }
+}
+
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+
+body {
+  @apply bg-slate-50 text-slate-800 antialiased dark:bg-[#0b0d17] dark:text-slate-200;
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(99 102 241 / .07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(99 102 241 / .07) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@utility card {
+  @apply rounded-2xl border border-slate-200/80 bg-white/80 shadow-[0_1px_2px_rgb(15_23_42/.04),0_8px_24px_-12px_rgb(15_23_42/.12)] backdrop-blur
+    dark:border-white/[.07] dark:bg-white/[.03] dark:shadow-none;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition
+    active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none;
+}
+@utility btn-primary {
+  @apply btn bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-lg shadow-brand-500/25 hover:from-brand-400 hover:to-brand-600;
+}
+@utility btn-ghost {
+  @apply btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50
+    dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10;
+}
+
+@utility kbd {
+  @apply rounded-md border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600
+    dark:border-white/15 dark:bg-white/10 dark:text-slate-300;
+}
+
+.prose-de p { @apply leading-7 text-slate-600 dark:text-slate-300; }
+.prose-de code:not(pre code) {
+  @apply rounded-md bg-brand-50 px-1.5 py-0.5 font-mono text-[0.85em] text-brand-700 dark:bg-brand-500/15 dark:text-brand-300;
+}
+
+/* SQL-Syntaxfarben */
+.tok-kw { color: #a78bfa; font-weight: 600; }
+.tok-fn { color: #38bdf8; }
+.tok-str { color: #34d399; }
+.tok-num { color: #fb923c; }
+.tok-com { color: #64748b; font-style: italic; }
+html:not(.dark) .tok-kw { color: #7c3aed; }
+html:not(.dark) .tok-fn { color: #0284c7; }
+html:not(.dark) .tok-str { color: #059669; }
+html:not(.dark) .tok-num { color: #ea580c; }
+
+::selection { background: rgb(99 102 241 / .3); }
+
+/* Keine Ligaturen im Code: != und <= sollen so aussehen, wie man sie tippt */
+code, pre, textarea, .font-mono { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
