@@ -118,7 +118,7 @@ export default function Pruefung() {
                       prompt: () => `Prüfungsaufgabe: ${ex.aufgabe}\n\nMeine Lösung:\n${answers[ex.id] ?? ""}\n\n${g.error ? `Fehlermeldung: ${g.error}` : `Hinweise der Korrektur: ${g.hints.join(" ")}`}\n\nMusterlösung:\n${ex.loesung}\n\nErkläre mir kurz, worin sich meine Lösung von der Musterlösung unterscheidet und was ich mir merken sollte.`,
                     },
                   ]}
-                  note="Kleine KI-Modelle machen Fehler. Die Musterlösung unten ist verbindlich."
+                  note="Auch eine KI irrt sich mal. Die Musterlösung unten ist verbindlich."
                 />
               )}
 

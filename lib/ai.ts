@@ -1,47 +1,58 @@
 "use client";
-import type { MLCEngine, InitProgressReport } from "@mlc-ai/web-llm";
 import { SCHEMA_OVERVIEW } from "./seed";
 
-// Qwen2.5 läuft per WebLLM/WebGPU komplett im Browser, die Gewichte landen im Browser-Cache
-export const MODEL_ID = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
-export const MODEL_SIZE = "ca. 1 GB";
+// Puter.js: kostenloser KI-Zugang ohne API-Key. Jede Person meldet sich mit ihrem eigenen Puter-Konto an.
+const PUTER_SRC = "https://js.puter.com/v2/";
+
+type ChatPart = { text?: string };
+type Puter = {
+  auth: { isSignedIn(): boolean; signIn(): Promise<unknown>; signOut(): void };
+  ai: {
+    chat(messages: { role: string; content: string }[], testMode: boolean, opts: { stream: true }): Promise<AsyncIterable<ChatPart>>;
+  };
+};
+
+declare global {
+  interface Window {
+    puter?: Puter;
+  }
+}
 
 const schema = SCHEMA_OVERVIEW.map((t) => `${t.table}(${t.cols.join(", ")})`).join("\n");
 
 const SYSTEM = `Du bist ein geduldiger SQL-Tutor für Auszubildende (Fachinformatiker Anwendungsentwicklung, IHK-Prüfung).
-Antworte immer auf Deutsch, kurz und einfach (höchstens 6 Sätze), mit SQL-Beispielen in Codeblöcken, wenn sinnvoll.
+Antworte immer auf Deutsch, kurz und einfach (höchstens 6 Sätze), mit SQL-Beispielen, wenn sinnvoll.
 Die Datenbank ist SQLite mit diesen Tabellen:
 ${schema}`;
 
-let engine: Promise<MLCEngine> | null = null;
+let loading: Promise<Puter> | null = null;
 
-export const hasWebGPU = () => typeof navigator !== "undefined" && "gpu" in navigator;
-
-export function loadEngine(onProgress: (r: InitProgressReport) => void) {
-  engine ??= import("@mlc-ai/web-llm")
-    .then((m) => m.CreateMLCEngine(MODEL_ID, { initProgressCallback: onProgress }))
-    .catch((e) => {
-      engine = null;
-      throw e;
-    });
-  return engine;
+export function loadPuter(): Promise<Puter> {
+  if (window.puter) return Promise.resolve(window.puter);
+  loading ??= new Promise<Puter>((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = PUTER_SRC;
+    s.onload = () => (window.puter ? resolve(window.puter) : reject(new Error("Puter.js nicht verfügbar")));
+    s.onerror = () => reject(new Error("Puter.js konnte nicht geladen werden"));
+    document.head.appendChild(s);
+  });
+  loading.catch(() => (loading = null));
+  return loading;
 }
 
 export async function ask(question: string, onToken: (text: string) => void) {
-  if (!engine) throw new Error("Modell ist noch nicht geladen");
-  const e = await engine;
-  const stream = await e.chat.completions.create({
-    stream: true,
-    temperature: 0.3,
-    max_tokens: 400,
-    messages: [
+  const puter = await loadPuter();
+  const stream = await puter.ai.chat(
+    [
       { role: "system", content: SYSTEM },
       { role: "user", content: question },
     ],
-  });
+    false,
+    { stream: true },
+  );
   let text = "";
-  for await (const chunk of stream) {
-    text += chunk.choices[0]?.delta?.content ?? "";
+  for await (const part of stream) {
+    text += part?.text ?? "";
     onToken(text);
   }
   return text;

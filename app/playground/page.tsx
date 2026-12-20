@@ -97,7 +97,7 @@ export default function Playground() {
                 ? [{ label: "Fehler erklären", prompt: () => `Diese SQL-Abfrage erzeugt einen Fehler.\n\nAbfrage:\n${sql}\n\nFehlermeldung: ${res.error}\n\nErkläre, was falsch ist und wie man es korrigiert.` }]
                 : []),
             ]}
-            note="Kleine KI-Modelle machen Fehler. Prüfe Antworten immer im Editor nach."
+            note="Auch eine KI irrt sich mal. Prüfe Antworten immer im Editor nach."
           />
         </div>
 
