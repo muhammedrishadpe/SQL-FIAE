@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { highlight } from "../SqlEditor";
+import { useLang } from "@/lib/i18n";
 
 const COLS = ["mitarbeiter_id", "vorname", "nachname", "gehalt", "abteilung_id"] as const;
 const ROWS = [
@@ -12,6 +13,7 @@ export function SelectWhere() {
   const [cols, setCols] = useState<string[]>(["vorname", "nachname", "gehalt"]);
   const [min, setMin] = useState(3800);
   const [op, setOp] = useState<">=" | "<">(">=");
+  const { tr } = useLang();
   const match = (r: (typeof ROWS)[number]) => (op === ">=" ? r[3] >= min : r[3] < min);
   const sql = `SELECT ${cols.length ? cols.join(", ") : "*"}\nFROM mitarbeiter\nWHERE gehalt ${op} ${min};`;
   const shown = cols.length ? cols : [...COLS];
@@ -21,7 +23,7 @@ export function SelectWhere() {
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-3">
-          <p className="text-sm font-semibold">1 · SELECT – Spalten wählen <span className="font-normal text-slate-500">(Projektion)</span></p>
+          <p className="text-sm font-semibold">1 · SELECT – {tr("Spalten wählen", "choose columns")} <span className="font-normal text-slate-500">({tr("Projektion", "projection")})</span></p>
           <div className="flex flex-wrap gap-2">
             {COLS.map((c) => {
               const on = cols.includes(c);
@@ -33,7 +35,7 @@ export function SelectWhere() {
               );
             })}
           </div>
-          <p className="pt-2 text-sm font-semibold">2 · WHERE – Zeilen filtern <span className="font-normal text-slate-500">(Selektion)</span></p>
+          <p className="pt-2 text-sm font-semibold">2 · WHERE – {tr("Zeilen filtern", "filter rows")} <span className="font-normal text-slate-500">({tr("Selektion", "selection")})</span></p>
           <div className="flex items-center gap-3">
             <span className="font-mono text-sm">gehalt</span>
             <select value={op} onChange={(e) => setOp(e.target.value as ">=" | "<")} className="rounded-lg border border-slate-200 bg-white px-2 py-1 font-mono text-sm dark:border-white/10 dark:bg-white/5">
@@ -69,7 +71,7 @@ export function SelectWhere() {
           </tbody>
         </table>
       </div>
-      <p className="text-sm text-slate-500">Ergebnis: <b className="text-slate-900 dark:text-white">{hits} Zeilen × {shown.length} Spalten</b>. Grün = erfüllt WHERE, blasse Spalten = nicht im SELECT.</p>
+      <p className="text-sm text-slate-500">{tr("Ergebnis", "Result")}: <b className="text-slate-900 dark:text-white">{hits} {tr("Zeilen", "rows")} × {shown.length} {tr("Spalten", "columns")}</b>. {tr("Grün = erfüllt WHERE, blasse Spalten = nicht im SELECT.", "Green = matches WHERE, faded columns = not in SELECT.")}</p>
     </div>
   );
 }

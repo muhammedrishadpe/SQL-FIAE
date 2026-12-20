@@ -31,6 +31,20 @@ Einmalig nötig: im Repo unter **Settings → Pages → Build and deployment →
 
 Fortschritt wird im `localStorage` gespeichert. Dark/Light-Mode über den Button oben.
 
+## Sprache
+
+Beim ersten Besuch fragt die Seite nach Deutsch oder Englisch. Die Wahl bleibt im `localStorage`, umschalten geht jederzeit über DE/EN in der Seitenleiste. Englische Texte liegen in `lib/lessons.en.ts` und `lib/exercises.en.ts`.
+
+## Besucherstatistik (GoatCounter)
+
+Optional und kostenlos, ohne Cookies und ohne Banner (in der Datenschutzerklärung erwähnt).
+
+1. Konto auf [goatcounter.com](https://www.goatcounter.com) anlegen, z. B. mit dem Code `sql-fiae`.
+2. In `lib/config.ts` `GOATCOUNTER_CODE = "sql-fiae"` setzen.
+3. Dort auch `OPERATOR` (Name, E-Mail) für die Datenschutzerklärung ausfüllen.
+
+Das Dashboard zeigt Seiten, Länder, Browser, Geräte und Herkunft, aber keine personenbezogenen Daten. Wer selbst nicht gezählt werden will, nutzt den Button auf `/datenschutz`.
+
 ## Technik
 
 Next.js (App Router) · TypeScript · Tailwind CSS v4 · sql.js.

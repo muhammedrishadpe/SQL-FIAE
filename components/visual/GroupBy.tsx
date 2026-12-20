@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { highlight } from "../SqlEditor";
+import { useLang } from "@/lib/i18n";
 
 const ARTIKEL: [string, string, number][] = [
   ["Laptop Pro 14", "Hardware", 1299], ["USB-C Dock", "Hardware", 149.9], ["Monitor 27\"", "Hardware", 329],
@@ -13,16 +14,24 @@ const COLORS: Record<string, string> = {
   Zubehör: "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200",
 };
 const CATS = ["Hardware", "Software", "Zubehör"];
-const LABELS = ["1 · Ausgangstabelle", "2 · Gruppen bilden (GROUP BY kategorie)", "3 · Pro Gruppe aggregieren", "4 · HAVING AVG(preis) > 100"];
+const LABELS = {
+  de: ["1 · Ausgangstabelle", "2 · Gruppen bilden (GROUP BY kategorie)", "3 · Pro Gruppe aggregieren", "4 · HAVING AVG(preis) > 100"],
+  en: ["1 · Source table", "2 · Build groups (GROUP BY kategorie)", "3 · Aggregate per group", "4 · HAVING AVG(preis) > 100"],
+};
+const NOTES = {
+  de: ["7 Zeilen, ungeordnet.", "Zeilen mit gleicher Kategorie landen in derselben Gruppe.", "Jede Gruppe wird zu genau EINER Ergebniszeile zusammengefasst.", "HAVING filtert ganze Gruppen – Software (Ø 69,50 €) und Zubehör (Ø 42,40 €) fliegen raus."],
+  en: ["7 rows, unordered.", "Rows with the same category end up in the same group.", "Each group is combined into exactly ONE result row.", "HAVING filters whole groups – Software (avg 69.50 €) and Zubehör (avg 42.40 €) drop out."],
+};
 
 export function GroupBy() {
   const [step, setStep] = useState(0);
+  const { lang, tr } = useLang();
   const sql = `SELECT kategorie, COUNT(*) AS anzahl, ROUND(AVG(preis),2) AS schnitt\nFROM artikel\nGROUP BY kategorie${step === 3 ? "\nHAVING AVG(preis) > 100" : ""};`;
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
-        {LABELS.map((l, i) => (
+        {LABELS[lang].map((l, i) => (
           <button key={l} onClick={() => setStep(i)} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${step === i ? "bg-brand-500 text-white shadow-lg shadow-brand-500/30" : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/5 dark:text-slate-300"}`}>{l}</button>
         ))}
       </div>
@@ -61,14 +70,14 @@ export function GroupBy() {
                     <div className="rounded-lg bg-white/70 p-2 dark:bg-black/20"><p className="text-[10px] uppercase opacity-70">AVG(preis)</p><p className="text-lg font-bold">{avg.toFixed(2)}</p></div>
                   </div>
                 )}
-                {out && <p className="mt-2 text-center text-xs font-semibold">✗ fällt durch HAVING raus</p>}
+                {out && <p className="mt-2 text-center text-xs font-semibold">✗ {tr("fällt durch HAVING raus", "removed by HAVING")}</p>}
               </div>
             );
           })}
         </div>
       )}
       <p className="text-sm text-slate-500">
-        {["7 Zeilen, ungeordnet.", "Zeilen mit gleicher Kategorie landen in derselben Gruppe.", "Jede Gruppe wird zu genau EINER Ergebniszeile zusammengefasst.", "HAVING filtert ganze Gruppen – Software (Ø 69,50 €) und Zubehör (Ø 42,40 €) fliegen raus."][step]}
+        {NOTES[lang][step]}
       </p>
     </div>
   );

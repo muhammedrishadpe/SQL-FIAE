@@ -4,6 +4,10 @@ import "./globals.css";
 import { Sidebar } from "@/components/Sidebar";
 import { themeScript } from "@/components/ThemeToggle";
 import { ErrorToast } from "@/components/ErrorToast";
+import { LangProvider } from "@/lib/i18n";
+import { LanguagePicker } from "@/components/LanguagePicker";
+import { Analytics } from "@/components/Analytics";
+import { Footer } from "@/components/Footer";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
@@ -27,11 +31,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen font-sans">
         <div className="pointer-events-none fixed inset-0 -z-10 bg-grid [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
         <div className="pointer-events-none fixed -top-40 left-1/2 -z-10 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-brand-500/15 blur-[120px] dark:bg-brand-500/20" />
-        <Sidebar />
-        <ErrorToast />
-        <main className="lg:pl-72">
-          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:py-12">{children}</div>
-        </main>
+        <LangProvider>
+          <Sidebar />
+          <ErrorToast />
+          <LanguagePicker />
+          <Analytics />
+          <main className="lg:pl-72">
+            <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:py-12">{children}</div>
+            <Footer />
+          </main>
+        </LangProvider>
       </body>
     </html>
   );
