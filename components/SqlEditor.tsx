@@ -1,6 +1,4 @@
 "use client";
-import { useRef } from "react";
-
 const KW = new Set(("select from where and or not in is null like between order by group having asc desc limit offset insert into values update set delete create table primary key foreign references join inner left right full outer cross on as distinct union all exists case when then else end drop alter add column integer text real default unique check if pragma constraint view index").split(" "));
 const FN = new Set("count sum avg min max upper lower length round coalesce substr date strftime ifnull abs".split(" "));
 
@@ -33,9 +31,8 @@ type Props = {
 };
 
 export function SqlEditor({ value, onChange, onRun, rows = 8, plain, placeholder }: Props) {
-  const pre = useRef<HTMLPreElement>(null);
-  const ta = useRef<HTMLTextAreaElement>(null);
-  const shared = "m-0 w-full whitespace-pre-wrap break-words p-4 font-mono text-[13.5px] leading-6";
+  // pre und textarea liegen in derselben Grid-Zelle, damit Zeilenumbrüche immer übereinstimmen
+  const shared = "col-start-1 row-start-1 m-0 w-full whitespace-pre-wrap break-words p-4 font-mono text-[13.5px] leading-6";
 
   const onKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
@@ -51,25 +48,25 @@ export function SqlEditor({ value, onChange, onRun, rows = 8, plain, placeholder
   };
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-500/10 dark:border-white/10 dark:bg-[#0a0c16]">
-      {!plain && (
-        <pre ref={pre} aria-hidden className={`${shared} pointer-events-none absolute inset-0 overflow-hidden text-slate-800 dark:text-slate-200`}
-          dangerouslySetInnerHTML={{ __html: highlight(value) + "\n" }} />
-      )}
+    <div
+      translate="no"
+      className="notranslate grid max-h-[480px] overflow-auto rounded-xl border border-slate-200 bg-slate-50 focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-500/10 dark:border-white/10 dark:bg-[#0a0c16]"
+      style={{ minHeight: `calc(${rows} * 1.5rem + 2rem)` }}
+    >
+      <pre translate="no" aria-hidden className={`${shared} pointer-events-none text-slate-800 dark:text-slate-200 ${plain ? "invisible" : ""}`}
+        dangerouslySetInnerHTML={{ __html: highlight(value) + "\n" }} />
       <textarea
-        ref={ta}
         value={value}
-        rows={rows}
         placeholder={placeholder}
         spellCheck={false}
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="off"
+        aria-label="SQL-Editor"
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKey}
-        onScroll={(e) => { if (pre.current) pre.current.scrollTop = e.currentTarget.scrollTop; }}
-        className={`${shared} relative block resize-y bg-transparent outline-none placeholder:text-slate-400 ${
-          plain ? "text-slate-800 dark:text-slate-100" : "text-transparent caret-brand-500 selection:bg-brand-500/30"
+        className={`${shared} block resize-none overflow-hidden bg-transparent outline-none placeholder:text-slate-400 ${
+          plain ? "text-slate-800 dark:text-slate-100" : "text-transparent caret-brand-500 selection:bg-brand-500/30 [-webkit-text-fill-color:transparent]"
         }`}
       />
     </div>

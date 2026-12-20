@@ -2,7 +2,7 @@ import type { QueryExecResult } from "sql.js";
 
 export function ResultTable({ result, highlightRows, maxHeight = 360 }: { result: QueryExecResult; highlightRows?: Set<number>; maxHeight?: number }) {
   return (
-    <div className="overflow-auto rounded-xl border border-slate-200 dark:border-white/10" style={{ maxHeight }}>
+    <div translate="no" className="notranslate overflow-auto rounded-xl border border-slate-200 dark:border-white/10" style={{ maxHeight }}>
       <table className="w-full border-collapse text-left text-sm">
         <thead className="sticky top-0 bg-slate-100/95 backdrop-blur dark:bg-[#151a2e]/95">
           <tr>

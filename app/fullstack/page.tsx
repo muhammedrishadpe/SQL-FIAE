@@ -26,35 +26,32 @@ export default function Fullstack() {
   const [ex, setEx] = useState<Exchange | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async function call(method: string, url: string, body?: unknown): Promise<any> {
+  async function call<T>(method: string, url: string, body?: unknown): Promise<T | null> {
     setError(null);
     setEx({ method, url, body });
-    // Auf GitHub Pages gibt es keinen Server: die API läuft simuliert im Browser (lib/mockApi.ts).
     const req = apiRequest(method, url, body);
     for (let i = 0; i < STAGES.length - 1; i++) { setStage(i); await sleep(450); }
     const { status, json } = await req;
     setEx({ method, url, body, status, sql: json.sql, params: json.params, json });
     setStage(STAGES.length - 1);
     if (status >= 400) { setError(json.error ?? "Fehler"); return null; }
-    return json.data;
+    return json.data as T;
   }
 
-  const load = async () => { const d = await call("GET", "/api/aufgaben"); if (d) setItems(d); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const load = async () => { const d = await call<Aufgabe[]>("GET", "/api/aufgaben"); if (d) setItems(d); };
   useEffect(() => { load(); }, []);
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
-    const d = await call("POST", "/api/aufgaben", { titel });
+    const d = await call<Aufgabe>("POST", "/api/aufgaben", { titel });
     if (d) { setItems((s) => [...s, d]); setTitel(""); }
   };
   const toggle = async (a: Aufgabe) => {
-    const d = await call("PUT", "/api/aufgaben", { id: a.id, erledigt: !a.erledigt });
+    const d = await call<Aufgabe>("PUT", "/api/aufgaben", { id: a.id, erledigt: !a.erledigt });
     if (d) setItems((s) => s.map((x) => (x.id === a.id ? d : x)));
   };
   const remove = async (a: Aufgabe) => {
-    const d = await call("DELETE", `/api/aufgaben?id=${a.id}`);
+    const d = await call<{ geloescht: number }>("DELETE", `/api/aufgaben?id=${a.id}`);
     if (d) setItems((s) => s.filter((x) => x.id !== a.id));
   };
 
@@ -64,7 +61,6 @@ export default function Fullstack() {
         Was passiert, wenn du in einer React-App auf „Speichern“ klickst? Probiere die CRUD-App unten aus und beobachte jeden Schritt. Hinweis: Das Backend läuft hier simuliert im Browser (echtes SQLite, echte Platzhalter), weil GitHub Pages keinen Server hat.
       </PageHeader>
 
-      {/* Ablaufdiagramm */}
       <div className="card mb-6 overflow-x-auto p-6">
         <div className="relative flex min-w-[760px] items-stretch justify-between gap-2">
           {STAGES.map((s, i) => {
@@ -89,7 +85,6 @@ export default function Fullstack() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Frontend */}
         <div className="card p-6">
           <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">Frontend (React)</p>
           <h2 className="mb-4 text-lg font-bold">Meine Lernaufgaben</h2>
@@ -112,7 +107,6 @@ export default function Fullstack() {
           <p className="mt-4 text-xs text-slate-500">Create = POST · Read = GET · Update = PUT · Delete = DELETE</p>
         </div>
 
-        {/* Live-Inspektor */}
         <div className="card space-y-4 p-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Was gerade passiert ist</p>
           {ex ? (
@@ -120,16 +114,16 @@ export default function Fullstack() {
               <Block title="① HTTP-Request (Browser → Server)">
                 <span className={`mr-2 rounded px-1.5 py-0.5 text-[11px] font-bold text-white ${METHOD_COLOR[ex.method]}`}>{ex.method}</span>
                 <span className="font-mono text-sm">{ex.url}</span>
-                {ex.body !== undefined && <pre className="mt-2 font-mono text-xs text-slate-500">{JSON.stringify(ex.body, null, 2)}</pre>}
+                {ex.body !== undefined && <pre translate="no" className="mt-2 font-mono text-xs text-slate-500">{JSON.stringify(ex.body, null, 2)}</pre>}
               </Block>
               <Block title="② SQL im Backend (parametrisiert)">
                 {ex.sql ? <>
-                  <pre className="font-mono text-[13px]" dangerouslySetInnerHTML={{ __html: highlight(ex.sql) }} />
+                  <pre translate="no" className="font-mono text-[13px]" dangerouslySetInnerHTML={{ __html: highlight(ex.sql) }} />
                   <p className="mt-1 font-mono text-xs text-slate-500">Parameter: {JSON.stringify(ex.params)}</p>
                 </> : <p className="text-sm text-slate-400">wird ausgeführt …</p>}
               </Block>
               <Block title={`③ JSON-Response${ex.status ? ` · Status ${ex.status}` : ""}`}>
-                <pre className="max-h-40 overflow-auto font-mono text-xs text-emerald-700 dark:text-emerald-300">{ex.json ? JSON.stringify((ex.json as { data?: unknown; error?: unknown }).data ?? ex.json, null, 2) : "…"}</pre>
+                <pre translate="no" className="max-h-40 overflow-auto font-mono text-xs text-emerald-700 dark:text-emerald-300">{ex.json ? JSON.stringify((ex.json as { data?: unknown; error?: unknown }).data ?? ex.json, null, 2) : "…"}</pre>
               </Block>
             </>
           ) : <p className="text-sm text-slate-400">Noch keine Anfrage.</p>}
@@ -160,7 +154,7 @@ function Code({ title, code }: { title: string; code: string }) {
   return (
     <div className="card overflow-hidden">
       <p className="border-b border-slate-200 px-4 py-2 text-xs font-semibold text-slate-500 dark:border-white/10">{title}</p>
-      <pre className="overflow-x-auto p-4 font-mono text-[12.5px] leading-6 text-slate-700 dark:text-slate-300">{code}</pre>
+      <pre translate="no" className="overflow-x-auto p-4 font-mono text-[12.5px] leading-6 text-slate-700 dark:text-slate-300">{code}</pre>
     </div>
   );
 }

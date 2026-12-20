@@ -8,6 +8,7 @@ import { SqlEditor, highlight } from "@/components/SqlEditor";
 import { ResultTable } from "@/components/ResultTable";
 import { IconCheck, IconX } from "@/components/Icons";
 import { SCHEMA_OVERVIEW } from "@/lib/seed";
+import { AiHelper } from "@/components/AiHelper";
 
 export default function Pruefung() {
   const [idx, setIdx] = useState(0);
@@ -20,9 +21,13 @@ export default function Pruefung() {
 
   const submit = async () => {
     setBusy(true);
-    const res = await grade(ex, answers[ex.id] ?? "");
-    setGrades((s) => ({ ...s, [ex.id]: res }));
-    markExercise(ex.id, res.correct);
+    try {
+      const res = await grade(ex, answers[ex.id] ?? "");
+      setGrades((s) => ({ ...s, [ex.id]: res }));
+      markExercise(ex.id, res.correct);
+    } catch (e) {
+      setGrades((s) => ({ ...s, [ex.id]: { correct: false, hints: [], error: `SQLite konnte nicht starten (${(e as Error).message}). Bitte Seite neu laden.` } }));
+    }
     setBusy(false);
   };
 
@@ -80,7 +85,7 @@ export default function Pruefung() {
             </div>
             <SqlEditor plain rows={7} value={answers[ex.id] ?? ""} onChange={(v) => setAnswers((s) => ({ ...s, [ex.id]: v }))} onRun={submit} placeholder="SELECT …" />
             <div className="flex flex-wrap gap-2">
-              <button className="btn-primary" onClick={submit} disabled={busy}>Abgeben & korrigieren</button>
+              <button className="btn-primary" onClick={submit} disabled={busy}>{busy ? "Wird geprüft …" : "Abgeben & korrigieren"}</button>
               {idx < EXERCISES.length - 1 && <button className="btn-ghost" onClick={() => setIdx(idx + 1)}>Nächste Aufgabe →</button>}
             </div>
           </div>
@@ -105,9 +110,21 @@ export default function Pruefung() {
                 </div>
               )}
 
+              {!g.correct && (
+                <AiHelper
+                  actions={[
+                    {
+                      label: "Warum ist meine Lösung falsch?",
+                      prompt: () => `Prüfungsaufgabe: ${ex.aufgabe}\n\nMeine Lösung:\n${answers[ex.id] ?? ""}\n\n${g.error ? `Fehlermeldung: ${g.error}` : `Hinweise der Korrektur: ${g.hints.join(" ")}`}\n\nMusterlösung:\n${ex.loesung}\n\nErkläre mir kurz, worin sich meine Lösung von der Musterlösung unterscheidet und was ich mir merken sollte.`,
+                    },
+                  ]}
+                  note="Kleine KI-Modelle machen Fehler. Die Musterlösung unten ist verbindlich."
+                />
+              )}
+
               <div className="card p-5">
                 <p className="mb-2 text-sm font-semibold">Musterlösung</p>
-                <pre className="overflow-x-auto rounded-xl bg-slate-50 p-4 font-mono text-[13px] leading-6 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(ex.loesung) }} />
+                <pre translate="no" className="overflow-x-auto rounded-xl bg-slate-50 p-4 font-mono text-[13px] leading-6 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(ex.loesung) }} />
                 <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300"><b>Erklärung:</b> {ex.erklaerung}</p>
               </div>
             </div>

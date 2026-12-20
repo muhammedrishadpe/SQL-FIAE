@@ -13,7 +13,6 @@ function read(): Progress {
   }
 }
 
-/** Lernfortschritt wird nur lokal im Browser (localStorage) gespeichert. */
 export function useProgress() {
   const [p, setP] = useState<Progress>(empty);
   useEffect(() => {
