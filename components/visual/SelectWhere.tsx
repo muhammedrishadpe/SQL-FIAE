@@ -43,7 +43,7 @@ export function SelectWhere() {
             <span className="w-14 text-right font-mono text-sm font-semibold text-orange-500">{min}</span>
           </div>
         </div>
-        <pre className="rounded-xl border border-slate-200 bg-white p-4 font-mono text-[13px] leading-6 dark:border-white/10 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(sql) }} />
+        <pre translate="no" className="rounded-xl border border-slate-200 bg-white p-4 font-mono text-[13px] leading-6 dark:border-white/10 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(sql) }} />
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">

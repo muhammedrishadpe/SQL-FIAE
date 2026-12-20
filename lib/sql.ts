@@ -10,7 +10,6 @@ declare global {
 
 let sqlPromise: Promise<SqlJsStatic> | null = null;
 
-/** Lädt SQL.js (SQLite als WebAssembly) einmalig im Browser. */
 export function loadSqlJs(): Promise<SqlJsStatic> {
   if (sqlPromise) return sqlPromise;
   const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/sqljs/";
@@ -24,6 +23,7 @@ export function loadSqlJs(): Promise<SqlJsStatic> {
     s.onerror = () => reject(new Error("SQL.js konnte nicht geladen werden"));
     document.head.appendChild(s);
   });
+  sqlPromise.catch(() => (sqlPromise = null));
   return sqlPromise;
 }
 
@@ -48,7 +48,6 @@ export function runSql(db: Database, sql: string): RunResult {
   }
 }
 
-/** Übersetzt typische SQLite-Fehlermeldungen ins Deutsche. */
 export function translateError(msg: string): string {
   const rules: [RegExp, string][] = [
     [/no such table: (\S+)/, "Tabelle „$1“ existiert nicht. Tipp: Schreibweise prüfen."],

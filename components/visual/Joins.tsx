@@ -47,7 +47,7 @@ export function Joins() {
           {mode === "INNER" ? "Nur Kunden MIT Bestellung. Mia hat keine → fällt raus." : "ALLE Kunden. Mia hat keine Bestellung → Bestellspalten werden NULL."}
         </p>
       </div>
-      <pre className="rounded-xl border border-slate-200 bg-white p-4 font-mono text-[13px] leading-6 dark:border-white/10 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(sql) }} />
+      <pre translate="no" className="rounded-xl border border-slate-200 bg-white p-4 font-mono text-[13px] leading-6 dark:border-white/10 dark:bg-[#0a0c16]" dangerouslySetInnerHTML={{ __html: highlight(sql) }} />
       <p className="text-xs text-slate-500">Tipp: Fahre mit der Maus über einen Kunden – passende Bestellungen und Ergebniszeilen leuchten auf.</p>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr_1.4fr]">

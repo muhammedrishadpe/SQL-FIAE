@@ -6,6 +6,8 @@ import { SqlEditor } from "@/components/SqlEditor";
 import { ResultTable } from "@/components/ResultTable";
 import { PageHeader } from "@/components/PageHeader";
 import { IconDb, IconKey, IconPlay, IconReset } from "@/components/Icons";
+import { AiHelper } from "@/components/AiHelper";
+import { DbStatus } from "@/components/SqlRunner";
 
 const EXAMPLES = [
   { label: "Alle Kunden", sql: "SELECT * FROM kunde;" },
@@ -19,7 +21,7 @@ const EXAMPLES = [
 type Table = { name: string; cols: { name: string; type: string; pk: boolean; fk: boolean }[]; count: number };
 
 export default function Playground() {
-  const { db, ready, reset, version } = useDb();
+  const { db, ready, error, reset, version } = useDb();
   const [sql, setSql] = useState(EXAMPLES[0].sql);
   const [res, setRes] = useState<RunResult | null>(null);
   const [tables, setTables] = useState<Table[]>([]);
@@ -35,7 +37,6 @@ export default function Playground() {
     }));
   };
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (ready) { loadSchema(); setRes(null); } }, [ready, version]);
 
   const run = (q = sql) => {
@@ -69,7 +70,7 @@ export default function Playground() {
             </div>
           </div>
 
-          {!ready && <div className="card animate-pulse p-6 text-sm text-slate-500">SQLite wird geladen …</div>}
+          <DbStatus ready={ready} error={error} />
           {res && !res.ok && (
             <div className="animate-pop rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"><b>Fehler:</b> {res.error}</div>
           )}
@@ -88,6 +89,16 @@ export default function Playground() {
               ))}
             </div>
           )}
+
+          <AiHelper
+            actions={[
+              { label: "Abfrage erklären", prompt: () => `Erkläre Schritt für Schritt, was diese SQL-Abfrage macht:\n\n${sql}` },
+              ...(res && !res.ok
+                ? [{ label: "Fehler erklären", prompt: () => `Diese SQL-Abfrage erzeugt einen Fehler.\n\nAbfrage:\n${sql}\n\nFehlermeldung: ${res.error}\n\nErkläre, was falsch ist und wie man es korrigiert.` }]
+                : []),
+            ]}
+            note="Kleine KI-Modelle machen Fehler. Prüfe Antworten immer im Editor nach."
+          />
         </div>
 
         <aside className="space-y-3">

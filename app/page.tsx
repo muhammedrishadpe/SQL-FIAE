@@ -51,7 +51,7 @@ export default function Home() {
               <span className="h-3 w-3 rounded-full bg-rose-400" /><span className="h-3 w-3 rounded-full bg-amber-400" /><span className="h-3 w-3 rounded-full bg-emerald-400" />
               <span className="ml-3 font-mono text-xs text-slate-500">abfrage.sql</span>
             </div>
-            <pre className="dark overflow-x-auto px-4 pb-4 font-mono text-[13px] leading-6 text-slate-200" dangerouslySetInnerHTML={{ __html: highlight(DEMO) }} />
+            <pre translate="no" className="dark overflow-x-auto px-4 pb-4 font-mono text-[13px] leading-6 text-slate-200" dangerouslySetInnerHTML={{ __html: highlight(DEMO) }} />
             <div className="mx-3 mb-3 overflow-hidden rounded-lg border border-white/10 text-xs">
               <div className="grid grid-cols-2 bg-white/5 px-3 py-1.5 font-mono text-slate-400"><span>NACHNAME</span><span>BESTELLUNGEN</span></div>
               {[["Koch", 2], ["Richter", 2]].map(([n, c]) => (

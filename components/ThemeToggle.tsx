@@ -16,5 +16,5 @@ export function ThemeToggle() {
   );
 }
 
-/** Verhindert Aufblitzen: setzt das Theme vor dem ersten Render. */
+// läuft vor dem ersten Render, sonst blitzt kurz das helle Theme auf
 export const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()`;

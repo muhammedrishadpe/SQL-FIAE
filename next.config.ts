@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
-// Statischer Export für GitHub Pages. Die Seite liegt dort unter /<repo-name>,
-// deshalb kommt der Pfad aus NEXT_PUBLIC_BASE_PATH (lokal leer).
+// auf GitHub Pages liegt die Seite unter /SQL-FIAE, lokal unter /
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {
